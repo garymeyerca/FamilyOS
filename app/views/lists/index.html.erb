@@ -1,0 +1,36 @@
+<%= render "shared/header" %>
+
+<main class="dashboard-main">
+  <div class="dashboard-container">
+    <div class="flex items-center justify-between mb-8">
+      <h1 class="section-title">Lists</h1>
+      <%= link_to "New List", new_list_path, class: "btn btn-primary" %>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <% @lists.each do |list| %>
+        <%= link_to list, class: "card card-hover" do %>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wide text-stone-400">
+              <%= list.kind.titleize %>
+            </span>
+            <% if list.owner %>
+              <span class="text-xs text-stone-400"><%= list.owner.name %></span>
+            <% end %>
+          </div>
+          <h3 class="font-semibold text-lg"><%= list.title %></h3>
+          <p class="text-sm text-stone-500 mt-1">
+            <%= list.items.active.count %> items
+          </p>
+        <% end %>
+      <% end %>
+    </div>
+
+    <% if @lists.empty? %>
+      <div class="text-center py-12">
+        <p class="text-stone-500 mb-4">No lists yet.</p>
+        <%= link_to "Create your first list", new_list_path, class: "btn btn-primary" %>
+      </div>
+    <% end %>
+  </div>
+</main>

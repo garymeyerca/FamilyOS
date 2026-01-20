@@ -1,0 +1,19 @@
+<div class="auth-page grain">
+  <div class="auth-card text-center">
+    <h1 class="font-serif text-4xl mb-4">FamilyOS</h1>
+    <p class="text-stone-500 mb-8">Keep your family organized, together.</p>
+
+    <div class="space-y-4">
+      <%= link_to "Sign In", login_path, class: "btn btn-primary w-full" %>
+      <%= link_to "Create Family", signup_path, class: "btn btn-secondary w-full" %>
+    </div>
+
+    <div class="mt-8 pt-8 border-t border-stone-200">
+      <p class="text-sm text-stone-500 mb-4">Kids, enter your family code:</p>
+      <%= form_tag family_login_path(code: "CODE"), method: :get, class: "flex gap-2" do %>
+        <%= text_field_tag :code, nil, placeholder: "Family code", class: "input text-center uppercase", maxlength: 8, required: true, oninput: "this.form.action = '/family/' + this.value.toUpperCase()" %>
+        <%= submit_tag "Go", class: "btn btn-accent" %>
+      <% end %>
+    </div>
+  </div>
+</div>

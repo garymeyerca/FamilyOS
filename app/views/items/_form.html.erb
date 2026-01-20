@@ -1,0 +1,66 @@
+<%= form_with model: [list, item], class: "space-y-6" do |f| %>
+  <% if item.errors.any? %>
+    <div class="bg-red-50 border border-red-200 rounded-lg p-4 text-red-800">
+      <ul class="list-disc list-inside">
+        <% item.errors.full_messages.each do |error| %>
+          <li><%= error %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= f.label :title, class: "input-label" %>
+    <%= f.text_field :title, class: "input", placeholder: "What needs to be done?", required: true, autofocus: true %>
+  </div>
+
+  <div>
+    <%= f.label :notes, class: "input-label" %>
+    <%= f.text_area :notes, class: "input", rows: 3, placeholder: "Optional notes or instructions" %>
+  </div>
+
+  <% if list.homework? %>
+    <div>
+      <%= f.label :due_on, "Due Date", class: "input-label" %>
+      <%= f.date_field :due_on, class: "input" %>
+    </div>
+  <% end %>
+
+  <% if list.chore? %>
+    <div>
+      <label class="input-label">Schedule</label>
+      <div class="space-y-3">
+        <label class="flex items-center gap-3">
+          <%= f.radio_button "schedule_rule[type]", "daily", checked: item.schedule_rule.blank? || item.schedule_rule&.dig("type") == "daily", class: "w-4 h-4" %>
+          <span>Daily</span>
+        </label>
+        <label class="flex items-center gap-3">
+          <%= f.radio_button "schedule_rule[type]", "weekly", checked: item.schedule_rule&.dig("type") == "weekly", class: "w-4 h-4" %>
+          <span>Specific days</span>
+        </label>
+        <div class="ml-7 flex flex-wrap gap-2">
+          <% %w[Sun Mon Tue Wed Thu Fri Sat].each_with_index do |day, index| %>
+            <label class="flex items-center gap-1">
+              <%= check_box_tag "item[schedule_rule][days][]", index, item.schedule_rule&.dig("days")&.include?(index), class: "w-4 h-4" %>
+              <span class="text-sm"><%= day %></span>
+            </label>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+  <div>
+    <%= f.label :estimate_bucket, "How long does it take?", class: "input-label" %>
+    <%= f.select :estimate_bucket, Item.estimate_buckets.keys.map { |k| [k.titleize, k] }, { include_blank: "Not specified" }, class: "input" %>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <%= f.check_box :requires_verification, class: "w-5 h-5" %>
+    <%= f.label :requires_verification, "Requires parent verification", class: "font-medium" %>
+  </div>
+
+  <div>
+    <%= f.submit item.persisted? ? "Update Item" : "Add Item", class: "btn btn-primary w-full" %>
+  </div>
+<% end %>

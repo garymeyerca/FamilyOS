@@ -1,0 +1,28 @@
+<div class="auth-page grain" style="background: linear-gradient(135deg, #FDF4E7 0%, #FAFAF9 100%);">
+  <div class="w-full max-w-md">
+    <h1 class="font-serif text-3xl text-center mb-2">Hi there!</h1>
+    <p class="text-stone-500 text-center mb-8">Who's checking in?</p>
+
+    <div class="space-y-4">
+      <% @children.each do |child| %>
+        <%= link_to child_pin_path(code: @household.invite_code, id: child.id), class: "card card-hover flex items-center gap-4 touch-target" do %>
+          <div class="avatar avatar-lg" style="background-color: <%= child.avatar_color %>">
+            <%= child.initials %>
+          </div>
+          <span class="text-xl font-medium"><%= child.name %></span>
+        <% end %>
+      <% end %>
+    </div>
+
+    <% if @children.empty? %>
+      <div class="card text-center py-8">
+        <p class="text-stone-500">No children in this family yet.</p>
+        <p class="text-sm text-stone-400 mt-2">Ask a parent to add you!</p>
+      </div>
+    <% end %>
+
+    <p class="text-center mt-8">
+      <%= link_to "Back", root_path, class: "link" %>
+    </p>
+  </div>
+</div>

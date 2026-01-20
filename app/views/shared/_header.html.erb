@@ -1,0 +1,28 @@
+<header class="dashboard-header">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center gap-4">
+      <%= link_to "FamilyOS", dashboard_path, class: "font-serif text-xl font-medium" %>
+      <% if current_person.can_manage_household? %>
+        <nav class="hidden sm:flex items-center gap-4 ml-6">
+          <%= link_to "Dashboard", dashboard_path, class: "nav-link #{'text-stone-900' if controller_name == 'dashboards'}" %>
+          <%= link_to "Lists", lists_path, class: "nav-link #{'text-stone-900' if controller_name == 'lists'}" %>
+          <%= link_to "Family", people_path, class: "nav-link #{'text-stone-900' if controller_name == 'people'}" %>
+        </nav>
+      <% end %>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <% if current_person.can_manage_household? %>
+        <span class="hidden sm:inline text-sm text-stone-500">
+          Family code: <strong class="text-stone-700"><%= current_household.invite_code %></strong>
+        </span>
+      <% end %>
+      <div class="flex items-center gap-2">
+        <div class="avatar w-8 h-8 text-sm" style="background-color: <%= current_person.avatar_color %>">
+          <%= current_person.initials %>
+        </div>
+        <%= button_to "Sign Out", logout_path, method: :delete, class: "text-sm text-stone-500 hover:text-stone-700" %>
+      </div>
+    </div>
+  </div>
+</header>

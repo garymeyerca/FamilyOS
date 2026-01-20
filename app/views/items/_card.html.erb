@@ -1,0 +1,28 @@
+<% done = item.done_on?(today) %>
+<% check = item.check_for(today) %>
+
+<div class="item-card touch-target <%= 'item-card-done' if done %>">
+  <div class="flex-1">
+    <p class="font-medium <%= 'line-through text-stone-400' if done %>"><%= item.title %></p>
+    <p class="text-sm text-stone-500">
+      <%= item.list.title %>
+      <% if item.list_kind == "homework" && item.due_on.present? %>
+        &middot; Due <%= item.due_on == Date.current ? "today" : item.due_on.strftime("%b %-d") %>
+      <% end %>
+    </p>
+  </div>
+
+  <% if done %>
+    <% if item.requires_verification? && !check.verified? %>
+      <span class="text-sm text-amber-600 font-medium">Pending</span>
+    <% else %>
+      <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+      </svg>
+    <% end %>
+  <% else %>
+    <%= button_to list_item_checks_path(item.list, item), class: "btn btn-lg btn-primary" do %>
+      Done!
+    <% end %>
+  <% end %>
+</div>

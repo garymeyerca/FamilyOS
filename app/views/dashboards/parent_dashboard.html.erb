@@ -1,0 +1,86 @@
+<%= render "shared/header" %>
+
+<main class="dashboard-main">
+  <div class="dashboard-container">
+    <div class="flex items-center justify-between mb-8">
+      <h1 class="section-title">Today's Overview</h1>
+      <span class="text-stone-500"><%= @today.strftime("%A, %B %-d") %></span>
+    </div>
+
+    <% if @pending_verification.any? %>
+      <section class="mb-12">
+        <h2 class="text-lg font-semibold mb-4 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          Needs Verification
+        </h2>
+        <div class="space-y-3">
+          <% @pending_verification.each do |check| %>
+            <div class="item-card bg-amber-50 border-amber-200">
+              <div class="avatar" style="background-color: <%= check.done_by.avatar_color %>">
+                <%= check.done_by.initials %>
+              </div>
+              <div class="flex-1">
+                <p class="font-medium"><%= check.item.title %></p>
+                <p class="text-sm text-stone-500">
+                  <%= check.done_by.name %> &middot; <%= check.item.list.title %>
+                </p>
+              </div>
+              <%= button_to verify_list_item_check_path(check.item.list, check.item, check), method: :patch, class: "btn btn-success" do %>
+                Verify
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+
+    <section class="mb-12">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-semibold">Family Members</h2>
+        <%= link_to "Manage", people_path, class: "link text-sm" %>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <% @children.each do |child| %>
+          <div class="card">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="avatar" style="background-color: <%= child.avatar_color %>">
+                <%= child.initials %>
+              </div>
+              <span class="font-medium"><%= child.name %></span>
+            </div>
+            <% child_items = @items_today.select { |i| i.list.owned_by?(child) } %>
+            <% completed = child_items.count { |i| i.done_on?(@today) } %>
+            <div class="text-sm text-stone-500">
+              <%= completed %>/<%= child_items.count %> tasks done today
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </section>
+
+    <section>
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-semibold">Lists</h2>
+        <%= link_to "New List", new_list_path, class: "btn btn-secondary text-sm" %>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <% @lists.each do |list| %>
+          <%= link_to list, class: "card card-hover" do %>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold uppercase tracking-wide text-stone-400">
+                <%= list.kind.titleize %>
+              </span>
+              <% if list.owner %>
+                <span class="text-xs text-stone-400"><%= list.owner.name %></span>
+              <% end %>
+            </div>
+            <h3 class="font-semibold text-lg"><%= list.title %></h3>
+            <p class="text-sm text-stone-500 mt-1">
+              <%= list.items.active.count %> items
+            </p>
+          <% end %>
+        <% end %>
+      </div>
+    </section>
+  </div>
+</main>

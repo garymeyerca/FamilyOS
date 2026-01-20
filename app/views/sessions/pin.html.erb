@@ -1,0 +1,23 @@
+<div class="auth-page grain" style="background: linear-gradient(135deg, #FDF4E7 0%, #FAFAF9 100%);">
+  <div class="w-full max-w-sm">
+    <div class="text-center mb-8">
+      <div class="avatar avatar-lg mx-auto mb-4" style="background-color: <%= @child.avatar_color %>">
+        <%= @child.initials %>
+      </div>
+      <h1 class="font-serif text-2xl">Hi, <%= @child.name %>!</h1>
+      <p class="text-stone-500 mt-1">Enter your PIN</p>
+    </div>
+
+    <%= form_tag child_pin_path(code: @household.invite_code, id: @child.id), class: "space-y-6" do %>
+      <div>
+        <%= password_field_tag :pin, nil, class: "input text-center text-2xl tracking-widest", placeholder: "****", maxlength: 6, inputmode: "numeric", pattern: "[0-9]*", autofocus: true, autocomplete: "off" %>
+      </div>
+
+      <%= submit_tag "Let's Go!", class: "btn btn-lg btn-accent w-full" %>
+    <% end %>
+
+    <p class="text-center mt-6">
+      <%= link_to "Not you?", family_login_path(code: @household.invite_code), class: "link" %>
+    </p>
+  </div>
+</div>

@@ -1,0 +1,67 @@
+<%= render "shared/header" %>
+
+<main class="dashboard-main">
+  <div class="dashboard-container">
+    <div class="mb-8">
+      <%= link_to "&larr; Lists".html_safe, lists_path, class: "link text-sm" %>
+    </div>
+
+    <div class="flex items-center justify-between mb-8">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wide text-stone-400">
+          <%= @list.kind.titleize %>
+          <% if @list.owner %>&middot; <%= @list.owner.name %><% end %>
+        </span>
+        <h1 class="section-title mt-1"><%= @list.title %></h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <%= link_to "Add Item", new_list_item_path(@list), class: "btn btn-primary" %>
+        <%= link_to "Edit", edit_list_path(@list), class: "btn btn-secondary" %>
+      </div>
+    </div>
+
+    <div class="space-y-3">
+      <% @items.each do |item| %>
+        <div class="item-card">
+          <div class="flex-1">
+            <p class="font-medium"><%= item.title %></p>
+            <% if item.notes.present? %>
+              <p class="text-sm text-stone-500 mt-1"><%= item.notes %></p>
+            <% end %>
+            <div class="flex items-center gap-3 mt-2 text-xs text-stone-400">
+              <% if item.due_on.present? %>
+                <span>Due: <%= item.due_on.strftime("%b %-d") %></span>
+              <% end %>
+              <% if item.schedule_rule.present? %>
+                <span>
+                  <% rule = item.schedule_rule.with_indifferent_access %>
+                  <% if rule[:type] == "weekly" %>
+                    <%= %w[Sun Mon Tue Wed Thu Fri Sat].values_at(*Array(rule[:days])).join(", ") %>
+                  <% else %>
+                    Daily
+                  <% end %>
+                </span>
+              <% end %>
+              <% if item.requires_verification? %>
+                <span class="text-amber-600">Needs verification</span>
+              <% end %>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <%= link_to "Edit", edit_list_item_path(@list, item), class: "text-sm link" %>
+            <%= button_to list_item_path(@list, item), method: :delete, class: "text-sm text-red-600 hover:text-red-700", data: { turbo_confirm: "Remove this item?" } do %>
+              Remove
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <% if @items.empty? %>
+      <div class="text-center py-12">
+        <p class="text-stone-500 mb-4">No items in this list yet.</p>
+        <%= link_to "Add an item", new_list_item_path(@list), class: "btn btn-primary" %>
+      </div>
+    <% end %>
+  </div>
+</main>

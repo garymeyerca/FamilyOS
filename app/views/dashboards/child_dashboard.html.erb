@@ -1,0 +1,39 @@
+<%= render "shared/header" %>
+
+<main class="dashboard-main">
+  <div class="dashboard-container-narrow">
+    <div class="text-center mb-8">
+      <h1 class="font-serif text-3xl mb-2">Hi, <%= current_person.name %>!</h1>
+      <p class="text-stone-500"><%= @today.strftime("%A, %B %-d") %></p>
+    </div>
+
+    <% if @pending_today.any? %>
+      <section class="mb-8">
+        <h2 class="text-lg font-semibold mb-4">To Do</h2>
+        <div class="space-y-3">
+          <% @pending_today.each do |item| %>
+            <%= render "items/card", item: item, today: @today %>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+
+    <% if @completed_today.any? %>
+      <section>
+        <h2 class="text-lg font-semibold mb-4 text-stone-400">Done</h2>
+        <div class="space-y-3">
+          <% @completed_today.each do |item| %>
+            <%= render "items/card", item: item, today: @today %>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+
+    <% if @items_today.empty? %>
+      <div class="text-center py-12">
+        <p class="text-xl text-stone-400 mb-2">All done!</p>
+        <p class="text-stone-500">Nothing left for today.</p>
+      </div>
+    <% end %>
+  </div>
+</main>

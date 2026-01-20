@@ -1,0 +1,71 @@
+<%= form_with model: person, class: "space-y-6" do |f| %>
+  <% if person.errors.any? %>
+    <div class="bg-red-50 border border-red-200 rounded-lg p-4 text-red-800">
+      <ul class="list-disc list-inside">
+        <% person.errors.full_messages.each do |error| %>
+          <li><%= error %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= f.label :name, class: "input-label" %>
+    <%= f.text_field :name, class: "input", placeholder: "Name", required: true, autofocus: true %>
+  </div>
+
+  <div>
+    <%= f.label :role, class: "input-label" %>
+    <%= f.select :role, Person.roles.keys.map { |r| [r.titleize, r] }, {}, class: "input", id: "role-select" %>
+  </div>
+
+  <div id="adult-fields" class="<%= 'hidden' if person.child? %>">
+    <div class="space-y-4">
+      <div>
+        <%= f.label :password, class: "input-label" %>
+        <%= f.password_field :password, class: "input", placeholder: person.persisted? ? "Leave blank to keep current" : "Password", minlength: 6 %>
+      </div>
+      <div>
+        <%= f.label :password_confirmation, "Confirm Password", class: "input-label" %>
+        <%= f.password_field :password_confirmation, class: "input", placeholder: "Confirm password" %>
+      </div>
+    </div>
+  </div>
+
+  <div id="child-fields" class="<%= 'hidden' unless person.child? %>">
+    <div>
+      <label class="input-label">PIN (4-6 digits)</label>
+      <%= text_field_tag "person[pin]", nil, class: "input", placeholder: person.persisted? && person.has_pin? ? "Leave blank to keep current" : "Enter a PIN", maxlength: 6, inputmode: "numeric", pattern: "[0-9]*" %>
+      <p class="text-sm text-stone-500 mt-1">Kids use this PIN to sign in.</p>
+    </div>
+  </div>
+
+  <div>
+    <%= f.label :avatar_color, "Avatar Color", class: "input-label" %>
+    <div class="flex items-center gap-3">
+      <%= f.color_field :avatar_color, class: "w-12 h-12 rounded border-0 cursor-pointer" %>
+      <div class="avatar" style="background-color: <%= person.avatar_color %>" id="preview-avatar">
+        <%= person.persisted? ? person.initials : "?" %>
+      </div>
+    </div>
+  </div>
+
+  <% if person.persisted? %>
+    <div class="flex items-center gap-3">
+      <%= f.check_box :active, class: "w-5 h-5" %>
+      <%= f.label :active, "Active member", class: "font-medium" %>
+    </div>
+  <% end %>
+
+  <div>
+    <%= f.submit person.persisted? ? "Update" : "Add Family Member", class: "btn btn-primary w-full" %>
+  </div>
+<% end %>
+
+<script>
+  document.getElementById('role-select')?.addEventListener('change', function() {
+    const isChild = this.value === 'child';
+    document.getElementById('adult-fields').classList.toggle('hidden', isChild);
+    document.getElementById('child-fields').classList.toggle('hidden', !isChild);
+  });
+</script>

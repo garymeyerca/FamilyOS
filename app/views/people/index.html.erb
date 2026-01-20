@@ -1,0 +1,59 @@
+<%= render "shared/header" %>
+
+<main class="dashboard-main">
+  <div class="dashboard-container">
+    <div class="flex items-center justify-between mb-8">
+      <h1 class="section-title">Family Members</h1>
+      <%= link_to "Add Person", new_person_path, class: "btn btn-primary" %>
+    </div>
+
+    <div class="mb-4 p-4 bg-stone-100 rounded-lg">
+      <p class="text-sm text-stone-600">
+        <strong>Family Code:</strong> <span class="font-mono text-lg"><%= current_household.invite_code %></span>
+      </p>
+      <p class="text-xs text-stone-500 mt-1">Share this code with family members so kids can sign in.</p>
+    </div>
+
+    <div class="space-y-4">
+      <% @people.group_by(&:role).each do |role, people| %>
+        <div>
+          <h2 class="text-sm font-semibold uppercase tracking-wide text-stone-400 mb-3">
+            <%= role.titleize.pluralize %>
+          </h2>
+          <div class="space-y-2">
+            <% people.each do |person| %>
+              <div class="card flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="avatar" style="background-color: <%= person.avatar_color %>">
+                    <%= person.initials %>
+                  </div>
+                  <div>
+                    <p class="font-medium">
+                      <%= person.name %>
+                      <% unless person.active? %>
+                        <span class="text-xs text-stone-400">(inactive)</span>
+                      <% end %>
+                    </p>
+                    <% if person.child? %>
+                      <p class="text-xs text-stone-500">
+                        <%= person.has_pin? ? "PIN set" : "No PIN" %>
+                      </p>
+                    <% end %>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <%= link_to "Edit", edit_person_path(person), class: "text-sm link" %>
+                  <% unless person == current_person %>
+                    <%= button_to person_path(person), method: :delete, class: "text-sm text-red-600 hover:text-red-700", data: { turbo_confirm: "Remove #{person.name}?" } do %>
+                      Remove
+                    <% end %>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</main>

@@ -1,0 +1,12 @@
+<div class="fixed top-4 right-4 z-50 space-y-2 max-w-sm">
+  <% flash.each do |type, message| %>
+    <% alert_class = case type.to_s
+      when 'notice', 'success' then 'bg-green-50 border-green-200 text-green-800'
+      when 'alert', 'error' then 'bg-red-50 border-red-200 text-red-800'
+      else 'bg-amber-50 border-amber-200 text-amber-800'
+    end %>
+    <div class="<%= alert_class %> border rounded-lg px-4 py-3 text-sm font-medium shadow-sm">
+      <%= message %>
+    </div>
+  <% end %>
+</div>
